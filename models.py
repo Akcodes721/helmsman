@@ -22,6 +22,7 @@ class Deployment(Base):
     chart_version = Column(String, nullable=False)
     status = Column(String, default="QUEUED", index=True) # QUEUED, COMPLETED, FAILED, ROLLING_BACK, ROLLED_BACK
     canary_percentage = Column(Integer, default=0)
+    rollback_to = Column(UUID(as_uuid=True), ForeignKey("deployments.id"), nullable=True)
     helm_values = Column(JSON, default={})
     started_at = Column(DateTime, default=datetime.utcnow)
     completed_at = Column(DateTime, nullable=True)

@@ -20,6 +20,7 @@ class TenantResponse(TenantBase):
 class DeploymentBase(BaseModel):
     chart_version: str
     canary_percentage: int = 0
+    rollback_to: Optional[UUID] = None
     helm_values: Dict[str, Any] = {}
 
 class DeploymentCreate(DeploymentBase):
