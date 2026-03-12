@@ -23,11 +23,48 @@ Helmsman is a lightweight, architecture-focused deployment orchestration engine 
 
 ## 🏗️ System Architecture
 
-Helmsman is built on a distributed control plane:
-1. **API Gateway**: REST entry point for tenants and deployment triggers.
-2. **Rollout Scheduler**: Manages deployment timing and promotion logic.
-3. **Execution Layer**: Celery workers performing actual Helm operations and health polling.
-4. **Heartbeat Monitor**: Evaluates service health (P99 latency, error rates) during canary windows.
+```mermaid
+graph TB
+    subgraph "User Layer"
+        CLI["CLI / Web UI"]
+        API["REST API (FastAPI)"]
+    end
+
+    subgraph "Control Plane"
+        TR["Tenant Registry"]
+        FF["Feature Flag Engine"]
+        RS["Rollout Scheduler"]
+        AL["Audit Logger"]
+    end
+
+    subgraph "Data Layer"
+        PG["Postgres"]
+        RD["Redis"]
+    end
+
+    subgraph "Execution Layer"
+        CW["Celery Workers"]
+        HB["Heartbeat Monitor"]
+    end
+
+    subgraph "Target Infrastructure"
+        K8S["EKS Cluster"]
+        HELM["Helm Releases"]
+    end
+
+    CLI --> API
+    API --> TR
+    API --> FF
+    API --> RS
+    RS --> RD
+    RD --> CW
+    CW --> K8S
+    CW --> HELM
+    CW --> HB
+    HB --> CW
+    CW --> AL
+    AL --> PG
+```
 
 ---
 
@@ -35,21 +72,17 @@ Helmsman is built on a distributed control plane:
 
 ### Prerequisites
 - Docker & Docker Compose
-- Python 3.10+
 
-### Setup
-1. **Spin up local infra**:
+### Fast Setup
+1. **Launch the entire stack**:
    ```bash
-   docker-compose up -d
+   docker-compose up --build
    ```
-2. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. **Run the API**:
-   ```bash
-   uvicorn main:app --reload
-   ```
-4. **Access Docs**: Navigate to `http://localhost:8000/docs` to see the interactive Swagger UI.
+2. **Access the API**:
+   Navigate to `http://localhost:8000/docs` to see the live Swagger UI.
+3. **Verify Worker**:
+   Check the `worker` logs in your terminal to see the Celery consumer ready for deployment tasks.
 
 ---
+
+*This project demonstrate architectural thinking in distributed systems and infrastructure automation.*
